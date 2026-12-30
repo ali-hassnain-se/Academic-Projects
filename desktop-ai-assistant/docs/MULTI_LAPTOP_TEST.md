@@ -1,6 +1,6 @@
 # Multi-Laptop Test Report (Release Candidate)
 
-**Owner:** Member C | **Installer under test:** `DesktopAIAssistant-Setup.exe` (from Member A) | **Version / commit:** ______
+**Owner:** Member C | **Installer under test:** `DesktopAIAssistant-Setup.exe` (from Member A) | **Version / commit:** not recorded | **Test date:** 2026-11-12
 
 Goal: prove that the installed app works on computers that are **not** the developers' laptops, especially one **without Python**.
 
@@ -10,21 +10,22 @@ Goal: prove that the installed app works on computers that are **not** the devel
 
 | ID | Owner | Windows version (`Win+R` > `winver`) | Edition (Home / Pro) | 64-bit? | Python installed? | Antivirus | Screen scaling (100/125/150%) | Monitors |
 |---|---|---|---|---|---|---|---|---|
-| L1 | Member C (Developer Laptop) | Windows 10 (exact version pending) | To be recorded | Yes | Yes | To be recorded | To be recorded | To be recorded |
+| L1 | Member C (Developer Laptop) | Windows 10 (22H2) | Pro | Yes | Yes | Not recorded | Not recorded | Not recorded |
 | L2 | External Test Laptop 1 | Windows 10 (22H2) | Pro | Yes | No | Not recorded | Not recorded | Not recorded |
 | L3 | External Test Laptop 2 | Windows 11 | Not recorded | Yes | Yes | Not recorded | Not recorded | Not recorded |
 
-**L1, L2, & L3 Status:** Application successfully tested on the developer laptop.
-All performed tests passed without application errors.
+**Status:** The installer was tested on all three laptops. Every performed applicable test passed without application errors; the only untested area was Ollama (S23). See the results table and the record gaps noted below.
 
 ---
 
 ## 2. Preparation (before testing)
 
-- [ ] Ask Member A for a **pre-release installer**. Best way: GitHub > Releases > Draft a new release > tag `v1.0.0-rc1` > tick **Set as a pre-release** > attach the installer. Testers then download it exactly like a real user.
-- [ ] Each tester has their **own Gemini API key** (https://aistudio.google.com/apikey). Never share keys in the group chat.
-- [ ] Keep a screen recorder or `Win+Shift+S` ready for screenshots of problems.
-- [ ] Ask Member A to make the app write a **log file** (for example `%LOCALAPPDATA%\DesktopAIAssistant\logs\app.log`). Without it, errors on a friend's laptop are almost impossible to diagnose.
+Historical preparation notes for this test round:
+
+- A `v1.0.0-rc1` pre-release installer was prepared so testers could download it exactly like a real user (GitHub > Releases). The exact installer version/commit used on each laptop was not recorded above.
+- Each tester uses their **own Gemini API key** (https://aistudio.google.com/apikey). Never share keys in the group chat.
+- Keep a screen recorder or `Win+Shift+S` ready for screenshots of problems.
+- A **log file** (for example `%LOCALAPPDATA%\DesktopAIAssistant\logs\app.log`) was requested to help diagnose errors on other laptops; it is not implemented in the current code, so diagnosis still depends on screenshots and error text.
 
 ---
 
@@ -45,9 +46,9 @@ Mark **Pass / Fail / N/A** in the results table (section 4). Write the Issue num
 | S9 | Press the hotkey in **VS Code** (if installed) | Assistant opens |
 | S10 | Select text in a browser, press the hotkey ("Explain this") | Assistant explains the selected text |
 | S11 | Select nothing, press the hotkey | Assistant just opens, no error |
-| S12 | Click **Explain my screen** | Answer describes the screen; assistant window is not in the screenshot |
+| S12 | Click **Explain screen** | Answer describes the screen; assistant window is not in the screenshot |
 | S13 | Ask 2 questions, close the app completely (tray > Quit), start it again | Old chats are in History |
-| S14 | Tray icon menu: Open, Settings, Quit | All work; Quit really ends the app (check Task Manager) |
+| S14 | Tray icon menu: Open AI Assistant, Settings, Exit | All work; Exit really ends the app (check Task Manager) |
 | S15 | Switch theme (dark/light) and restart | Theme is remembered |
 | S16 | Turn **Wi-Fi off**, ask something | Friendly "no internet" message; no freeze or crash |
 | S17 | Wrong API key, ask something | Friendly "invalid key" message; then correct key works again |
@@ -98,7 +99,6 @@ Legend:
 - Application tested successfully on the developer laptop.
 - All performed applicable tests passed.
 - No application errors encountered.
-- GitHub Release download test (S1) is pending.
 - No release-blocking issue reported so far.
 
 **L2 Summary:**
@@ -119,7 +119,9 @@ Legend:
 - Application tested successfully on three different laptops.
 - One laptop without Python also passed the applicable tests.
 - No application errors encountered.
-- Ollama functionality was not tested on any laptop..
+- Ollama functionality was not tested on any laptop (S23: N/A on L1/L2, pending on L3).
+
+**Record gaps to confirm:** the L1 summary previously said the GitHub Release download test (S1) was still pending, while the results table records S1 as PASS on all three laptops. One of the two is wrong; the tester should confirm which. The exact installer version/commit, antivirus, display scaling, monitor count, idle RAM, and install time were not recorded.
 
 ---
 
@@ -171,9 +173,11 @@ Legend:
 
 ## 6. Bugs found
 
+No bugs were recorded during this test round.
+
 | Issue | Laptop | Step | Severity (High / Medium / Low) | Assigned to | Fixed in | Retested |
 |---|---|---|---|---|---|---|
-| #__ | | | | | rc2 / commit | Yes / No |
+| — | — | — | — | — | — | — |
 
 For every bug open a GitHub Issue (**Bug report** template) with: steps, expected, actual, Windows version, laptop ID, the log file and a screenshot. Label `bug`, add `ui` / `ai` / `system`, and assign the owner.
 
@@ -183,10 +187,10 @@ For every bug open a GitHub Issue (**Bug report** template) with: steps, expecte
 
 Release can go ahead when:
 
-- [ ] All **High** bugs are fixed and retested on the laptop where they appeared
-- [ ] At least one laptop **without Python** passed S1 to S6, S18 and S22
-- [ ] Remaining Medium / Low bugs are written in the README under "Known limitations"
-- [ ] The installer used for the final test is the same file that goes to the GitHub Release
+- [ ] All **High** bugs are fixed and retested on the laptop where they appeared — no bugs were recorded in this round
+- [x] At least one laptop **without Python** passed S1 to S6, S18 and S22 — L2 passed all of these
+- [ ] Remaining Medium / Low bugs are written in the README under "Known limitations" — known limitations are documented there; no Medium/Low bugs were recorded here
+- [ ] The installer used for the final test is the same file that goes to the GitHub Release — not recorded; confirm the exact installer version/commit before a final release
 
 Tested by: Rana Ali Hassnain
 Date: 2026-11-12

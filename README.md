@@ -24,7 +24,7 @@ A central repository for the software engineering projects, system designs, UI/U
 | # | Project | Course | Domain | Status |
 |---|---|---|---|---|
 | 1 | [Campus Emergency Assistance (CEA)](Campus-Emergency-Assistance-CEA/) | Human-Computer Interaction | UI/UX design and low-fidelity prototyping | Prototype |
-| 2 | [Desktop AI Assistant](desktop-ai-assistant/) | Artificial Intelligence | Desktop application, LLM integration | In development (team project) |
+| 2 | [Desktop AI Assistant](desktop-ai-assistant/) | Artificial Intelligence | Desktop application, LLM integration | Release candidate tested on three laptops (team project) |
 
 ---
 
@@ -32,14 +32,14 @@ A central repository for the software engineering projects, system designs, UI/U
 
 ### 1. Campus Emergency Assistance (CEA)
 
-A mobile-first emergency assistance application that connects campus students with medical, fire, security and administrative services quickly and efficiently.
+A low-fidelity UI/UX prototype for a mobile-first emergency assistance application that would connect campus students with medical, fire, security and administrative services quickly and efficiently.
 
 | | |
 |---|---|
 | **Course** | Human-Computer Interaction (HCI) |
 | **Domain** | UI/UX design and low-fidelity prototyping |
-| **Deliverables** | Interactive prototype, UI flow diagrams, HCI report |
-| **Tools** | Figma, Draw.io, Markdown, LaTeX |
+| **Deliverables in this repo** | Low-fidelity prototype screen flow (PNG) and Figma source file (`.fig`) |
+| **Tools** | Figma |
 
 Open the project folder: [Campus-Emergency-Assistance-CEA](Campus-Emergency-Assistance-CEA/)
 
@@ -56,7 +56,7 @@ A floating AI assistant for Windows that stays on top of whatever you are doing.
 | **Team** | 3 members (GUI, backend, system integration) |
 | **Key features** | Global hotkey, explain selected text, explain my screen, active-app detection, Gemini and offline Ollama models, chat history, start with Windows |
 | **Tools** | Python, PySide6, Google Gemini API, Ollama, SQLite, pynput, pytest, PyInstaller |
-| **Status** | In development, first release (v1.0.0) planned for mid-November 2026 |
+| **Status** | `v1.0.0-rc1` installer prepared and tested on three laptops, including one without Python; see the [multi-laptop test report](desktop-ai-assistant/docs/MULTI_LAPTOP_TEST.md). Known limitations are listed in the [project README](desktop-ai-assistant/README.md#known-limitations) |
 
 Open the project folder: [desktop-ai-assistant](desktop-ai-assistant/)
 
@@ -69,9 +69,8 @@ Academic-Projects/
 │
 ├── Campus-Emergency-Assistance-CEA/
 │   ├── README.md               # Project details and prototype showcase
-│   ├── assets/                 # PNG screenshots and UI flow diagrams
-│   ├── design/                 # Figma source files (.fig)
-│   └── docs/                   # HCI reports and documentation
+│   ├── assets/                 # Exported prototype screen flow (PNG)
+│   └── design/                 # Figma source file (.fig)
 │
 ├── desktop-ai-assistant/
 │   ├── README.md               # Features, installation, usage, team
@@ -79,12 +78,13 @@ Academic-Projects/
 │   ├── requirements.txt        # Python dependencies
 │   ├── assistant/              # Source code (ui, ai, storage, system)
 │   ├── tests/                  # Automatic and manual tests
-│   ├── docs/                   # Architecture, testing checklist, guides
-│   └── assets/                 # Icons and images
+│   ├── docs/                   # Architecture, testing reports, team guides, images
+│   ├── installer/              # PyInstaller build script and Inno Setup installer
+│   ├── assets/                 # Icons and images
+│   └── roadmap.md              # Team plan and shared interfaces (historical)
 │
 ├── .github/                    # Issue and pull request templates
-│
-└── [Future-Projects]/          # Other semester projects and labs
+└── LICENSE                     # MIT License
 ```
 
 ---
@@ -112,13 +112,15 @@ cd Academic-Projects
 
 Then open the folder of the project you are interested in and follow the instructions in its own `README.md`. For example, to run the Desktop AI Assistant (Windows):
 
-```bash
+```powershell
 cd desktop-ai-assistant
 python -m venv venv
-source venv/Scripts/activate        # PowerShell: venv\Scripts\Activate.ps1
+venv\Scripts\Activate.ps1          # PowerShell; Git Bash: source venv/Scripts/activate
 pip install -r requirements.txt
 python main.py
 ```
+
+The Desktop AI Assistant runs on Windows; see its [README](desktop-ai-assistant/README.md#installation) for the installer option, Gemini API key setup, and Ollama offline mode.
 
 ---
 

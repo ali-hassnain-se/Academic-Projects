@@ -8,11 +8,12 @@ Automatic tests (`python -m pytest`) check small pieces of code. This file recor
 
 ## How to run a test round
 
-1. Update and run the automatic tests first:
-   ```bash
+1. Update and run the automatic tests first (from the repository root):
+   ```powershell
    git checkout main
    git pull origin main
-   source venv/Scripts/activate        # Git Bash (PowerShell: .\venv\Scripts\Activate.ps1)
+   cd desktop-ai-assistant
+   venv\Scripts\Activate.ps1          # PowerShell; Git Bash: source venv/Scripts/activate
    pip install -r requirements.txt
    python -m pytest
    ```
@@ -44,7 +45,7 @@ Automatic tests (`python -m pytest`) check small pieces of code. This file recor
 | T15 | AI | Save a **wrong API key**, ask something | Friendly error message, no crash | **Pass** | Error handled without an application crash. |
 | T16 | AI | Turn **Wi-Fi off**, ask something | Friendly "no internet" message, no freeze | **Pass** | Offline network error handled without a freeze. |
 | T17 | AI | Ask a long question | Answer appears word by word, window never freezes | **Pass** | Worked as expected. |
-| T18 | AI | Ask for code | Code block is formatted, Copy button works | **Pass** | Worked as expected. |
+| T18 | AI | Ask for code | Code block is formatted, Copy button works | **Pass*** | Recorded as working in this round; see the note below the checklist. |
 | T19 | History | Chat, close the app, open it again | Old chat is still in History | **Pass** | History persisted after restart. |
 | T20 | History | New chat, delete a chat | Works, no crash | **Pass** | Worked as expected. |
 | T21 | Ollama | Switch to Ollama, Wi-Fi **off**, ask something | Local model answers | **N/A** | Ollama was not installed/configured or tested in this test round. Ollama functionality remains unverified. |
@@ -52,8 +53,18 @@ Automatic tests (`python -m pytest`) check small pieces of code. This file recor
 | T23 | Settings | Save API key, close, reopen app | Key is remembered (no key shown in plain text) | **Pass** | Worked as expected. |
 | T24 | Auto-start | Enable "Start with Windows", sign out and sign in | App starts by itself | **Pass** | Worked as expected. |
 | T25 | Auto-start | Disable it, sign out and sign in | App does not start | **Pass** | Worked as expected. |
-| T26 | Installer | Install on a PC **without Python** | App installs and starts (Week 4) | **Pass*** | Installer was built, installed, and the application launched successfully on the developer's laptop. A separate clean-PC test with no Python installation is still recommended. |
+| T26 | Installer | Install on a PC **without Python** | App installs and starts (Week 4) | **Pass** | Verified in the [multi-laptop test](MULTI_LAPTOP_TEST.md): laptop L2 (Windows 10 Pro 22H2, no Python installed) passed the installer steps. |
 | T27 | Installer | Uninstall | App and auto-start entry are removed (Week 4) | **Pass** | Uninstall test completed successfully. |
+
+\*T18 discrepancy: this round recorded formatted code blocks with a working Copy button, but the current code displays answers as plain text and the `MarkdownView` widget is not connected to the chat window (see [Known limitations](../README.md#known-limitations)). Treat T18 as **needs retest** against the current build rather than as evidence that Markdown rendering works today.
+
+### Areas this checklist does not cover yet
+
+- Conversation memory (earlier messages are saved but not sent back to the model)
+- The Settings Gemini model choice (saved, but not yet used by the provider)
+- Sending a question while an answer is still streaming (currently ignored, not queued)
+- "Explain screen" through the Ollama fallback (currently rejects image input)
+- Ollama text answers with Wi-Fi off (T21, not tested in this round)
 
 ---
 
@@ -91,9 +102,9 @@ One manual test round was recorded on the developer's laptop.
 
 | Date | Tester | Windows | Python | Branch / commit | Passed | Failed | N/A | Issues opened |
 |---|---|---|---|---|---:|---:|---:|---|
-| 2026-11-12 | Member C | Windows 10 | 3.14.7 | Not recorded | 26* | 0 | 1 | None reported |
+| 2026-11-12 | Member C | Windows 10 | 3.14.7 | Not recorded | 26 | 0 | 1 | None reported |
 
-\*T26 passed on the developer's laptop, but the specific "without Python" condition has not yet been independently verified. For strict checklist counting, treat T26 as **N/A / pending clean-PC verification** until it is tested on a machine without Python. Therefore, the strict verified count is **25 Pass, 0 Fail, 2 N/A/pending**.
+T26's "without Python" condition was verified separately in the [multi-laptop test report](MULTI_LAPTOP_TEST.md) (laptop L2 had no Python installed and passed the installer steps), so it is counted as a Pass above. T18 is counted as recorded, but needs a retest for the reason noted under the checklist.
 
 ### Details of the latest round
 
@@ -116,7 +127,7 @@ One manual test round was recorded on the developer's laptop.
 | T15 | Pass | Wrong API key produced a handled error; app did not crash. |
 | T16 | Pass | No-internet condition was handled without freezing. |
 | T17 | Pass | Long-answer streaming worked without freezing. |
-| T18 | Pass | Code formatting and Copy button worked. |
+| T18 | Pass* | Recorded as working in this round; current code shows plain text, so this needs a retest (see note under the checklist). |
 | T19 | Pass | Chat history remained after restarting the app. |
 | T20 | Pass | New chat and delete-chat actions worked. |
 | T21 | N/A | Ollama was not tested. Local-model/offline Ollama behavior is not verified. |
@@ -124,17 +135,17 @@ One manual test round was recorded on the developer's laptop.
 | T23 | Pass | API key persistence worked; no plain-text display was observed. |
 | T24 | Pass | Start with Windows worked. |
 | T25 | Pass | Disabling Start with Windows worked. |
-| T26 | Pass* | Installer successfully installed and launched the app on the developer's laptop. Clean-PC/no-Python condition still needs a separate test. |
+| T26 | Pass | Installer verified on a laptop without Python in the multi-laptop test (L2). |
 | T27 | Pass | Uninstall completed successfully. |
 
 ---
 
 ## Overall result
 
-The application passed the manual tests performed on the developer's Windows 10 laptop, with no failures reported.
+The application passed the manual tests performed on the developer's Windows 10 laptop, with no failures reported, and the installer was separately verified on a laptop without Python (see the [multi-laptop test report](MULTI_LAPTOP_TEST.md)).
 
 **Not tested:** T21 (Ollama).
 
-**Recommended additional verification:** T26 should be repeated on a clean Windows PC that does not have Python installed, to confirm the installer works independently of the developer's Python environment.
+**Needs retest:** T18 (code formatting / Copy button), because the current build displays plain-text answers.
 
 No GitHub issues were reported for this test round.

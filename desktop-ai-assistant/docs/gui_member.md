@@ -1,5 +1,7 @@
 # Member A: GUI (Everything the User Sees)
 
+> **Historical planning guide (October–November 2026).** This was Member A's task plan for building the project. It is kept as a record of responsibilities and design intent; checkboxes and week-by-week tasks describe the original plan, not current status. For what the app does today, see the [project README](../README.md) and its [Known limitations](../README.md#known-limitations).
+
 **Goal:** Build the floating bubble, the chat window, the tray icon, the settings dialog, and the final installer, so the assistant looks professional and feels instant.
 
 **Why this part matters:** The GUI is what the teacher and every user will judge first. A smooth, good-looking overlay makes the project look like a real product. It is also the "glue" that connects Member B's AI and Member C's system features.
@@ -17,13 +19,13 @@ assistant/ui/
 ├── bubble.py            # draggable round floating button
 ├── chat_window.py       # main chat overlay
 ├── tray.py              # system tray icon + menu
-├── settings_dialog.py   # API key, hotkey, model, theme
+├── settings_window.py   # API key, hotkey, model, theme
 ├── history_panel.py     # list of old chats
 ├── markdown_view.py     # Markdown -> HTML rendering helper
 ├── themes.py            # dark / light stylesheets
 └── workers.py           # QThread workers (AI streaming, screenshot)
 assets/                  # icon.ico, logo.png
-installer/               # PyInstaller .spec + Inno Setup .iss
+installer/               # PyInstaller build script (build.bat) + Inno Setup setup.iss
 ```
 
 ---
@@ -199,8 +201,12 @@ Multi-monitor positions, high-DPI scaling, very long answers (scrolling), empty 
 
 ## Your Definition of Done
 
-- [ ] Works in dark and light theme
-- [ ] No freezing while the AI is answering
-- [ ] Works on a second monitor and at 125%/150% Windows scaling
-- [ ] Installer tested on a clean Windows machine
-- [ ] Screenshots of every screen given to Member C for the README
+Original checklist, with status at the end of the project:
+
+- [x] Works in dark and light theme
+- [x] No freezing while the AI is answering
+- [x] Works on a second monitor and at 125%/150% Windows scaling (recorded in the test reports)
+- [x] Installer tested on a clean Windows machine (including one without Python)
+- [x] Screenshots of every screen given to Member C for the README
+
+Still open from the Week 2 plan: `markdown_view.py` exists but is not connected to the chat window, so answers render as plain text without code-block copy buttons, and there is no Stop/queue handling while an answer streams.

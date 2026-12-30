@@ -1,8 +1,10 @@
 # Desktop AI Assistant: Team Roadmap (Overview)
 
 **Duration:** 19 October 2026 – 15 November 2026 (4 Weeks)
-**Platform:** Windows 10/11 | **Language:** Python 3.11+ | **GUI:** PySide6
+**Platform:** Windows 10/11 | **Language:** Python 3.12+ | **GUI:** PySide6
 **Repository owner:** Member C
+
+> **Historical plan.** This roadmap and the member guides below record how the team planned and divided the work in October–November 2026. They are kept as a project record; for current features, installation, and limitations, see the [README](README.md), [architecture](docs/architecture.md), and [test reports](docs/TESTING.md).
 
 This file is the shared overview for the whole team. Each member also has a detailed personal guide:
 
@@ -155,8 +157,8 @@ Communication: 10-minute daily check-in in the group chat (yesterday / today / b
 ## 6. Environment Setup (everyone, on Windows, not WSL)
 
 ```powershell
-git clone https://github.com/<owner-username>/AcademicProjects.git
-cd AcademicProjects\desktop-ai-assistant
+git clone https://github.com/ali-hassnain-se/Academic-Projects.git
+cd Academic-Projects\desktop-ai-assistant
 python -m venv venv
 venv\Scripts\Activate.ps1
 pip install -r requirements.txt
@@ -195,9 +197,13 @@ Each member uses their **own** Gemini API key (free from Google AI Studio). Keys
 
 ## 9. Final Deliverables (15 Nov 2026)
 
-- [ ] GitHub repo with clean history, issues and PRs
-- [ ] Windows installer published on GitHub Releases (v1.0.0)
-- [ ] Complete README (features, install guide, screenshots)
-- [ ] Architecture diagram
-- [ ] 2–3 minute demo video
-- [ ] Presentation slides with each member's contribution
+Original list, with status at the end of the project:
+
+- [x] GitHub repo with clean history, issues and PRs
+- [ ] Windows installer published on GitHub Releases (v1.0.0) — a `v1.0.0-rc1` installer was prepared and tested on three laptops, including one without Python (see the [multi-laptop test report](docs/MULTI_LAPTOP_TEST.md)); a final v1.0.0 release is not documented in this repository
+- [x] Complete README (features, install guide, screenshots)
+- [x] Architecture diagram
+- [ ] 2–3 minute demo video — no demo video link is in this repository
+- [ ] Presentation slides with each member's contribution — no slides are in this repository
+
+Known unfinished items from the plan: conversation memory, Markdown/code-block rendering in the chat window, wiring the Settings model choice into the Gemini provider, queue/cancel handling while streaming, and screenshot support in the Ollama fallback. See [Known limitations](README.md#known-limitations).

@@ -1,5 +1,7 @@
 # Member C: System Integration, Repository Owner, Testing and Documentation
 
+> **Historical planning guide (October–November 2026).** This was Member C's task plan for building the project. It is kept as a record of responsibilities and design intent; checkboxes and week-by-week tasks describe the original plan, not current status. For what the app does today, see the [project README](../README.md) and its [Known limitations](../README.md#known-limitations).
+
 **Goal:** Make the assistant "live inside Windows" (hotkey, selected text, screenshot, active app, auto-start), keep the team organized on GitHub, test everything, and deliver the final documentation, demo and release.
 
 **Why this part matters:** This is what makes the project *different* from a normal chatbot website: it works on top of any app the user is using. You also hold the project together: without the repo setup, testing and release, the other two parts cannot be delivered as a product.
@@ -16,13 +18,17 @@ You have **two jobs**: (1) system features, (2) repository owner / release manag
 
 ```
 assistant/system/
-├── hotkey.py        # global keyboard shortcut
-├── capture.py       # selected text, screenshot, active app
-└── autostart.py     # start with Windows
+├── hotkey.py          # global keyboard shortcut
+├── hotkey_manager.py  # Qt-signal wrapper around the hotkey listener
+├── capture.py         # selected text, screenshot, active app
+└── autostart.py       # start with Windows
 tests/
 ├── test_hotkey.py
 ├── test_capture.py
-└── test_autostart.py
+├── test_autostart.py
+├── test_ai_fallback.py
+├── test_smoke.py
+└── manual/            # on-Windows feature try-out scripts
 docs/                # guides, architecture diagram, screenshots
 .github/
 └── pull_request_template.md
@@ -53,7 +59,7 @@ assistant/storage/__init__.py
 assistant/system/__init__.py
 main.py                      # placeholder
 ```
-Add **dummy versions** of the shared interface functions (see `ROADMAP.md`, section 3) in the right files, returning fake data, so every member can import them from Day 1:
+Add **dummy versions** of the shared interface functions (see [`roadmap.md`](../roadmap.md), section 3) in the right files, returning fake data, so every member can import them from Day 1:
 ```python
 # assistant/system/capture.py (dummy)
 def get_selected_text() -> str:
@@ -306,7 +312,9 @@ Suggested outline (8–10 slides): Problem → Solution/Idea → Demo → Archit
 
 ## Your Definition of Done
 
-- [ ] Hotkey, selection, screenshot, active app and auto-start work reliably
-- [ ] Tests pass with `pytest`
-- [ ] README, architecture diagram, demo video and slides are complete
-- [ ] v1.0.0 is published on GitHub Releases and verified by downloading it
+Original checklist, with status at the end of the project:
+
+- [x] Hotkey, selection, screenshot, active app and auto-start work reliably
+- [ ] Tests pass with `pytest` — automatic tests exist in `tests/`; run them on Windows before a release
+- [ ] README, architecture diagram, demo video and slides are complete — README and architecture diagram are done; no demo video link or slides are in this repository
+- [ ] v1.0.0 is published on GitHub Releases and verified by downloading it — a `v1.0.0-rc1` installer was prepared and tested on three laptops; a final v1.0.0 release is not documented in this repository

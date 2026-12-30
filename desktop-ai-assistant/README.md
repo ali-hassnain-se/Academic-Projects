@@ -6,10 +6,7 @@ You are coding in VS Code, watching a lecture in Edge, or solving a problem on L
 
 > Academic project for the Artificial Intelligence course, built by a team of three.
 
-<!-- SCREENSHOT: main demo picture (chat window open over VS Code) -->
 ![Desktop AI Assistant](docs/images/hero.png)
-
-**Demo video:** _add the YouTube / Drive link here_
 
 ---
 
@@ -36,7 +33,7 @@ You are coding in VS Code, watching a lecture in Edge, or solving a problem on L
 
 - **Global hotkey:** press `Ctrl+Space` in any app to open the assistant
 - **Floating bubble and tray icon:** always available; double-click the bubble to open the chat
-- **Explain selected text:** select text anywhere, press the hotkey, get an explanation
+- **Explain selected text:** select text anywhere, press the hotkey, get an explanation (the first 4,000 characters are sent)
 - **Explain my screen:** one click sends a screenshot to the AI
 - **Context awareness:** detects VS Code, a browser or another app and adapts the answer style (coding help, lecture explanations, general answers)
 - **Streaming answers:** text appears word by word
@@ -81,7 +78,7 @@ To uninstall: **Settings > Apps > Installed apps > Desktop AI Assistant > Uninst
 
 ### Option 2: Run from source
 
-Requirements: Windows 10/11, [Python 3.12](https://www.python.org/downloads/) (tick **Add python.exe to PATH**), [Git](https://git-scm.com/download/win).
+Requirements: Windows 10/11, [Python 3.12 or newer](https://www.python.org/downloads/) (tick **Add python.exe to PATH**), [Git](https://git-scm.com/download/win). The recorded manual test round used Python 3.14.7; see [docs/TESTING.md](docs/TESTING.md).
 
 ```bash
 git clone https://github.com/ali-hassnain-se/Academic-Projects.git
@@ -135,18 +132,19 @@ Ollama runs an AI model on your own computer: no internet, no key, no request li
 1. Install Ollama from [ollama.com/download](https://ollama.com/download).
 2. Open a terminal and download a model, for example:
    ```bash
-   ollama pull llama3.2
+   ollama pull llama3.2:1b
    ```
 3. Check that it works:
    ```bash
-   ollama run llama3.2
+   ollama run llama3.2:1b
    ```
    Type a question, then `/bye` to leave.
 4. Keep Ollama running. When Gemini is not available (no internet, no API key or the request limit is reached), the assistant automatically falls back to Ollama.
 
 Notes:
 - Ollama must be running in the background (it normally starts automatically after installation; look for its icon in the tray).
-- **Explain my screen** needs a model that understands images (a "vision" model). Look for one at [ollama.com/library](https://ollama.com/library). Normal text models answer text questions only.
+- The app asks Ollama for the `llama3.2:1b` model by default. To use a different downloaded model, set the `OLLAMA_MODEL` environment variable to its exact name before starting the app.
+- **Explain screen** does not work through Ollama in the current implementation: the Ollama provider rejects image input, even if the local model supports images. Screenshot questions need Gemini.
 - Local models are usually slower and less accurate than Gemini.
 
 ---
@@ -155,17 +153,17 @@ Notes:
 
 | Action | How |
 |---|---|
-| Open the assistant | `Ctrl+Space` in any app, double-click the floating bubble, or use the tray icon |
+| Open the assistant | `Ctrl+Space` in any app, double-click the floating bubble, or use the tray icon. Pressing the hotkey again while the assistant is focused hides it |
 | Ask a question | Type it and press `Enter` |
 | Explain selected text | Select text in any app, then press the hotkey |
-| Explain my screen | Click **Explain screen** in the chat window |
+| Explain my screen | Click **Explain screen** in the chat window (needs Gemini; see [Known limitations](#known-limitations)) |
 | Open old chats | Click **History** |
 | Start a new chat | Click **New chat** |
 | Close the window | `Esc` |
 | Start with Windows | Turn on **Start with Windows** in Settings |
 | Quit completely | Tray icon > **Exit** |
 
-The default hotkey is set in `assistant/config.py` (`DEFAULT_HOTKEY`).
+The default hotkey is `Ctrl+Space` (`DEFAULT_HOTKEY` in `assistant/config.py`); it can be changed in Settings.
 
 ---
 
@@ -192,7 +190,7 @@ Full diagrams: [docs/architecture.md](docs/architecture.md)
 
 | Part | Technology |
 |---|---|
-| Language | Python 3.12 |
+| Language | Python 3.12 or newer |
 | GUI | PySide6 (Qt for Python) |
 | AI (cloud) | Google Gemini API (`google-genai`) |
 | AI (local) | Ollama |
@@ -201,6 +199,7 @@ Full diagrams: [docs/architecture.md](docs/architecture.md)
 | Screenshot | `mss` and `Pillow` |
 | Active window | `pywin32` and `psutil` |
 | Secure key storage | `keyring` |
+| Settings/data paths | `platformdirs` |
 | Chat history | SQLite |
 | Tests | `pytest` |
 | Packaging | PyInstaller and Inno Setup |
@@ -216,7 +215,8 @@ desktop-ai-assistant/
 ├── pytest.ini
 ├── assistant/
 │   ├── config.py            # defaults (hotkey, model, window size)
-│   ├── ui/                  # GUI: bubble, chat window, tray, settings
+│   ├── paths.py             # settings and bundled-resource paths
+│   ├── ui/                  # GUI: bubble, chat window, tray, settings, history
 │   ├── ai/                  # Gemini / Ollama clients, prompts, errors
 │   ├── storage/             # API key storage, SQLite chat history
 │   └── system/              # hotkey, selected text, screenshot, active app, auto-start
@@ -255,7 +255,8 @@ Test report on several laptops: [docs/MULTI_LAPTOP_TEST.md](docs/MULTI_LAPTOP_TE
 | "No API key" or "Invalid API key" | Open Settings and paste a valid key (see [Getting a Gemini API key](#getting-a-gemini-api-key)) |
 | "Rate limit reached" | Free-tier limit. Wait a minute or switch to Ollama |
 | "No internet" | Check your connection, or use Ollama |
-| Ollama does not answer | Make sure Ollama is running and the model was downloaded (`ollama list`) |
+| Ollama does not answer | Make sure Ollama is running and the exact model was downloaded (`ollama list`); the default is `llama3.2:1b`, or set `OLLAMA_MODEL` to a downloaded model |
+| "Explain screen" fails when Gemini is unavailable | Expected in the current version: the Ollama fallback cannot accept screenshots. Restore Gemini access (internet, valid key, quota) for screen questions |
 | Start with Windows does not work | Check Task Manager > Startup apps; if the app is **Disabled** there, enable it (Windows does not let the app override that) |
 | App does not start | Run the installer again, or start it from source with `python main.py` and read the error |
 
@@ -270,16 +271,21 @@ Test report on several laptops: [docs/MULTI_LAPTOP_TEST.md](docs/MULTI_LAPTOP_TE
 - **Start with Windows** cannot override a user's choice to disable the app in Task Manager > Startup.
 - "Explain my screen" captures the **primary monitor** only.
 - Some protected content (for example DRM video) appears black in screenshots.
-- Local Ollama models are slower and less accurate than Gemini; image questions need a vision model.
-- The AI does **not remember earlier messages** of the same chat; each question is answered on its own.
+- Local Ollama models are slower and less accurate than Gemini.
+- **Screenshot questions cannot fall back to Ollama.** If Gemini is unavailable (no key, no internet, or quota reached), "Explain screen" fails because the Ollama provider rejects image input.
+- The AI does **not remember earlier messages** of the same chat; each question is answered on its own, even though the chat is saved in History.
 - Answers are shown as **plain text** (no Markdown formatting or code-block copy button yet).
-- The Gemini model chosen in Settings may not change which model is used.
+- The Gemini model chosen in Settings is saved but is **not yet used** by the Gemini provider, so changing it does not change which model answers.
+- While an answer is streaming, sending another question (or pressing the hotkey with text selected) is ignored instead of queued; wait for the current answer to finish.
 
 ---
 
 ## Future work
 
 - Conversation memory inside a chat
+- Wire the Settings model choice into the Gemini provider
+- Queue or cancel requests sent while an answer is streaming
+- Screenshot support in the Ollama fallback
 - Markdown and code-block rendering with a copy button
 - Voice input (speech to text)
 - macOS and Linux support
@@ -306,10 +312,19 @@ Test report on several laptops: [docs/MULTI_LAPTOP_TEST.md](docs/MULTI_LAPTOP_TE
 
 ---
 
+## Documentation
+
+- [Architecture](docs/architecture.md) — how the layers, threads, and providers fit together
+- [Manual test checklist](docs/TESTING.md) — integration test round and results
+- [Multi-laptop test report](docs/MULTI_LAPTOP_TEST.md) — installer testing on three laptops
+- [Team roadmap](roadmap.md) and member guides ([GUI](docs/gui_member.md), [backend](docs/backend_member.md), [system](docs/system_member.md)) — the original October–November 2026 plan, kept as a historical record
+
+---
+
 ## License
 
 This project is licensed under the **MIT License**.
 
 You are free to use, copy, modify, merge, publish, distribute, sublicense, and sell copies of the software, subject to the terms and conditions of the MIT License.
 
-See the [LICENSE](LICENSE) file for the full license text.
+See the [LICENSE](../LICENSE) file in the repository root for the full license text.

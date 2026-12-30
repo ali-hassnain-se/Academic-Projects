@@ -6,23 +6,21 @@ This page shows how the Desktop AI Assistant is built. GitHub draws the diagrams
 
 ```mermaid
 flowchart LR
-    U(["User"]) -->|"Ctrl+Space or bubble click"| HK["Hotkey listener<br/>assistant/system/hotkey.py<br/>(Member C)"]
+    U(["User"]) -->|"Ctrl+Space or bubble double-click"| HK["Hotkey listener<br/>assistant/system/hotkey.py + hotkey_manager.py<br/>(Member C)"]
     HK -->|"Qt signal"| GUI["GUI window<br/>assistant/ui/<br/>(Member A)"]
 
     GUI -->|"before showing the window"| CAP["Capture<br/>assistant/system/capture.py<br/>(Member C)"]
     CAP -.->|"selected text, screenshot, active app"| GUI
 
     GUI -->|"ask(prompt, image, mode)"| AI["AI client<br/>assistant/ai/client.py<br/>(Member B)"]
-    AI --> P{"Provider"}
-    P -->|"online"| GEM["Google Gemini API"]
-    P -->|"offline"| OLL["Ollama<br/>local model"]
+    AI -->|"tried first"| GEM["Google Gemini API"]
+    AI -.->|"fallback: no key, network error, or rate limit<br/>(only before any chunk streamed)"| OLL["Ollama<br/>local model, text only"]
     GEM -->|"streamed text"| AI
     OLL -->|"streamed text"| AI
     AI -->|"text chunks"| GUI
     GUI -->|"answer, word by word"| U
 
-    AI --> DB[("SQLite history<br/>assistant/storage/")]
-    GUI -->|"New chat, History"| DB
+    GUI -->|"save question and answer;<br/>New chat, History"| DB[("SQLite history<br/>assistant/storage/")]
     SET["Settings and API key<br/>keyring + config"] --> AI
     GUI --> SET
     AUTO["Auto-start<br/>assistant/system/autostart.py<br/>(Member C)"] -.->|"starts the app at login"| GUI
@@ -46,14 +44,16 @@ sequenceDiagram
     CAP-->>GUI: "vscode" and the selected text
     GUI->>GUI: show the overlay window
     GUI->>AI: ask(prompt, image, mode) in a worker thread
-    AI->>LLM: system prompt + last messages + question
+    AI->>LLM: system prompt for the mode + current question only
     LLM-->>AI: answer in small chunks
     AI-->>GUI: chunks arrive as signals
     GUI-->>U: text appears word by word
-    AI->>DB: save question and answer
+    GUI->>DB: save question and answer to history
 ```
 
-Why `get_active_app()` and `get_selected_text()` are called **before** the window is shown: once our window opens it takes the focus, and the active app would always be "other".
+Why `get_active_app()` and `get_selected_text()` are called **before** the window is shown: once our window opens it takes the focus, and the active app would always be "other". Selected text is truncated to the first 4,000 characters before it is sent.
+
+Note: earlier messages in the chat are saved to history but are **not** sent back to the model, so the assistant has no conversation memory yet. See [Known limitations](../README.md#known-limitations).
 
 ## 3. Explain my screen
 
@@ -65,7 +65,7 @@ sequenceDiagram
     participant AI as AI client (B)
 
     U->>GUI: clicks "Explain my screen"
-    GUI->>GUI: hide the window, wait about 200 ms
+    GUI->>GUI: hide the chat window and bubble, wait about 300 ms
     GUI->>CAP: take_screenshot()
     CAP-->>GUI: PNG bytes (resized to 1600 px wide)
     GUI->>GUI: show the window again
@@ -74,7 +74,7 @@ sequenceDiagram
     GUI-->>U: answer
 ```
 
-The window is hidden first so it does not appear in its own screenshot.
+The windows are hidden first so they do not appear in their own screenshot. Screenshot questions are answered by Gemini; the Ollama fallback currently rejects image input, so this flow fails when Gemini is unavailable.
 
 ## 4. Threads
 
@@ -92,7 +92,7 @@ The window is hidden first so it does not appear in its own screenshot.
 | AI and data | `assistant/ai/`, `assistant/storage/` | Member B | Gemini, Ollama, SQLite, keyring |
 | System | `assistant/system/` | Member C | Windows (keyboard, clipboard, screen, registry) |
 
-The layers only talk to each other through the agreed functions: `ask()`, `get_api_key()`, the history functions, `get_selected_text()`, `take_screenshot()`, `get_active_app()`, `register_hotkey()` and `enable_autostart()`.
+The layers only talk to each other through the agreed functions: `ask()`, `get_api_key()` / `save_api_key()`, the history functions (`create_chat()`, `add_message()`, `get_messages()`, `list_chats()`, `delete_chat()`), `get_selected_text()`, `take_screenshot()`, `get_active_app()`, `register_hotkey()` / `stop_hotkey()` (wrapped by `HotkeyManager` for Qt signals) and `enable_autostart()` / `disable_autostart()` / `is_autostart_enabled()`. `main.py` wires the hotkey, bubble, chat window, tray, and screenshot flow together.
 
 ## 6. Exporting a picture (for slides)
 

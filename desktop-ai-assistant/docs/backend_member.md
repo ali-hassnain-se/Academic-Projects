@@ -1,5 +1,7 @@
 # Member B: Backend (AI and Data)
 
+> **Historical planning guide (October–November 2026).** This was Member B's task plan for building the project. It is kept as a record of responsibilities and design intent; checkboxes and week-by-week tasks describe the original plan, not current status. For what the app does today, see the [project README](../README.md) and its [Known limitations](../README.md#known-limitations).
+
 **Goal:** Build the "brain" of the assistant: talk to Gemini (and later Ollama), stream answers, remember the conversation, store history, and keep the API key safe.
 
 **Why this part matters:** This is the real AI part of the project. When the teacher of the AI subject asks "what AI did you use and how?", your work answers it: prompt engineering, context awareness, multimodal input (screenshots), conversation memory, local vs cloud models.
@@ -20,9 +22,8 @@ assistant/ai/
 ├── prompts.py           # system prompts per mode
 └── errors.py            # custom exceptions
 assistant/storage/
-├── settings.py          # get_api_key / save_api_key / app settings
-├── database.py          # SQLite connection + table creation
-└── history.py           # chats and messages
+├── settings.py          # get_api_key / save_api_key (keyring)
+└── history.py           # SQLite connection, table creation, chats and messages
 ```
 
 ---
@@ -230,8 +231,12 @@ Docstrings on all public functions, remove unused code, make sure no secrets are
 
 ## Your Definition of Done
 
-- [ ] Works with a valid key, shows a friendly error with a wrong/missing key
-- [ ] Streaming, memory and history all work after restarting the app
-- [ ] Works offline with Ollama (demo-ready)
-- [ ] Tests pass with `pytest`
-- [ ] No secrets in code or commit history
+Original checklist, with status at the end of the project:
+
+- [x] Works with a valid key, shows a friendly error with a wrong/missing key
+- [ ] Streaming, memory and history all work after restarting the app — streaming and history work; **conversation memory was not implemented** (saved messages are not sent back to the model)
+- [ ] Works offline with Ollama (demo-ready) — the Ollama text fallback is implemented but was **not verified** in the recorded test rounds, and it rejects screenshot input
+- [ ] Tests pass with `pytest` — automatic tests exist in `tests/`; run them on Windows before a release
+- [x] No secrets in code or commit history
+
+Also still open: the Gemini model chosen in Settings is saved but not used by `gemini_provider.py`, which has its own model constant.
