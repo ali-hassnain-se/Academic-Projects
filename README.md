@@ -58,7 +58,7 @@ A floating AI assistant for Windows that stays on top of whatever you are doing.
 | **Tools** | Python, PySide6, Google Gemini API, Ollama, SQLite, pynput, pytest, PyInstaller |
 | **Status** | `v1.0.0-rc1` installer prepared and tested on three laptops, including one without Python; see the [multi-laptop test report](desktop-ai-assistant/docs/MULTI_LAPTOP_TEST.md). Known limitations are listed in the [project README](desktop-ai-assistant/README.md#known-limitations) |
 
-Open the project folder: [desktop-ai-assistant](desktop-ai-assistant/)
+Open the project folder: [desktop-ai-assistant](desktop-ai-assistant/) · [Watch the demo video (2:33)](desktop-ai-assistant/docs/demo/desktop-ai-assistant-demo.mp4)
 
 ---
 

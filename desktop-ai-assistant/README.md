@@ -6,12 +6,17 @@ You are coding in VS Code, watching a lecture in Edge, or solving a problem on L
 
 > Academic project for the Artificial Intelligence course, built by a team of three.
 
-![Desktop AI Assistant](docs/images/hero.png)
+[![Watch the Desktop AI Assistant demo](docs/images/hero.png)](docs/demo/desktop-ai-assistant-demo.mp4)
+
+## Demo
+
+**[▶ Watch the demo video (2:33)](docs/demo/desktop-ai-assistant-demo.mp4)** — a captioned walkthrough with voiceover showing explain-selected-text in VS Code, study mode on a lecture page, explain-my-screen, chat history, settings, and the team behind the project.
 
 ---
 
 ## Contents
 
+- [Demo](#demo)
 - [Features](#features)
 - [Screenshots](#screenshots)
 - [Installation](#installation)
